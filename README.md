@@ -3,8 +3,8 @@
 External [Paperclip](https://github.com/paperclipai/paperclip) adapter plugin for the
 **Kiro CLI** (`kiro-cli chat`). Adapter type: `kiro_local`.
 
-It runs a Paperclip agent using the Kiro CLI in headless mode and is distributed as a
-standalone npm package — install it on any Paperclip instance with **no core changes**.
+Install it on any Paperclip instance to run agents on the Kiro CLI — no changes to
+Paperclip's core.
 
 ## What it does
 
@@ -19,9 +19,8 @@ kiro-cli chat --no-interactive --agent <name> --trust-all-tools [--effort <level
 - **Auth** — uses the host's `~/.kiro` credentials from `kiro-cli login`. Set
   `KIRO_API_KEY` in the agent's `env` to use headless API-key auth instead.
 - **Session resume** — resumes the per-directory Kiro session with `--resume` when the
-  saved cwd matches the current execution workspace.
-- **Transcript** — ships a self-contained `ui-parser.js` so the run viewer renders
-  Kiro's plain-text output.
+  saved working directory matches the current execution workspace.
+- **Transcript** — renders Kiro's plain-text output in the run viewer.
 
 ### Limitation
 Kiro's headless mode emits **plain text** (no JSON stream), so **token usage and cost are
@@ -31,9 +30,8 @@ not reported**. Budget tracking for Kiro agents is therefore limited.
 1. Install the Kiro CLI: `curl -fsSL https://cli.kiro.dev/install | bash`
 2. Authenticate: `kiro-cli login` (or provide `KIRO_API_KEY` in the agent `env`).
 
-## Install on your Paperclip
+## Install
 
-### From npm (recommended, once published)
 Paperclip UI → **Settings → Adapters → Install from npm** → `kiro-paperclip-adapter`.
 
 Or via API:
@@ -43,40 +41,9 @@ curl -X POST http://localhost:3100/api/adapters \
   -d '{"packageName":"kiro-paperclip-adapter"}'
 ```
 
-### From a local checkout (dev / pre-publish)
-```bash
-git clone <your-repo> kiro-paperclip-adapter
-cd kiro-paperclip-adapter
-npm install
-npm run build          # produces dist/ (required — the server loads dist)
-```
-Then register it: Paperclip UI → **Settings → Adapters → Install from local path** →
-enter the **absolute** package directory (e.g. `/abs/path/to/kiro-paperclip-adapter`), or
-add an entry to `~/.paperclip/adapter-plugins.json`:
-```json
-[
-  {
-    "packageName": "kiro-paperclip-adapter",
-    "localPath": "/abs/path/to/kiro-paperclip-adapter",
-    "type": "kiro_local",
-    "installedAt": "2026-07-10T00:00:00.000Z"
-  }
-]
-```
-Restart the Paperclip server. It appears in the Add-agent modal as **"Kiro (local)"**.
-
-## Publishing (for the maintainer)
-```bash
-npm login
-npm publish            # runs `prepack` → build; publishes dist/ only
-```
-The package depends on the published `@paperclipai/adapter-utils`, so it resolves to
-built JavaScript on any Paperclip runtime (compiled `npx paperclipai` or the repo's dev
-server). If the name is taken, publish under a scope you own
-(e.g. `@yourorg/kiro-paperclip-adapter`) by changing `name` in `package.json`.
-
-To share without npm: `npm pack` produces a `.tgz` others can install from a path, or
-share the git repo for them to `npm install && npm run build`.
+After installing, restart is not required — the adapter appears in the **Add agent** modal
+as **"Kiro (local)"**. Create an agent with adapter **Kiro (local)** and (optionally) pick
+a model.
 
 ## Configuration (adapterConfig)
 
@@ -99,13 +66,6 @@ share the git repo for them to `npm install && npm run build`.
 | `env` | object | — | KEY=VALUE env vars (e.g. `KIRO_API_KEY`) |
 | `timeoutSec` | number | `0` | Run timeout (0 = none) |
 | `graceSec` | number | `20` | SIGTERM grace period |
-
-## Develop
-```bash
-npm run build       # tsc → dist/ (+ copies ui-parser.js/.d.ts)
-npm run typecheck   # tsc --noEmit
-npm test            # vitest (62 tests)
-```
 
 ## License
 MIT
